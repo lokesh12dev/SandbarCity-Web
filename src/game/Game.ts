@@ -198,7 +198,14 @@ export class Game {
       }
     }
 
-    this.hud.onResume = () => this.setPaused(false);
+    this.hud.onResume = () => {
+      this.setPaused(false);
+      document.getElementById('game-canvas')?.requestPointerLock();
+    };
+    this.hud.onOpenMenu = () => this.setPaused(true);
+    document.addEventListener('pointerlockchange', () => {
+      this.hud.showContinue(!document.pointerLockElement && !this.paused);
+    });
     this.hud.onRestart = () => location.reload();
     this.hud.onGraphics = (v) => this.applyPreset(v as PresetName);
     this.hud.onVolume = (v) => { localStorage.setItem('sandbar.volume', String(v)); this.audio.setVolume(v); };
@@ -274,10 +281,6 @@ export class Game {
 
   private onKey(code: string, down: boolean) {
     if (!down) return;
-    if (code === 'Escape') {
-      this.setPaused(!this.paused);
-      return;
-    }
     if (this.paused) return;
     if (code === 'KeyE') {
       if (this.driving) this.exitVehicle();
@@ -288,7 +291,10 @@ export class Game {
   setPaused(p: boolean) {
     this.paused = p;
     this.hud.showPause(p);
-    if (p && document.pointerLockElement) document.exitPointerLock();
+    if (p) {
+      this.hud.showContinue(false);
+      if (document.pointerLockElement) document.exitPointerLock();
+    }
   }
 
   enterVehicle(v: DrivableVehicle) {
@@ -363,23 +369,40 @@ export class Game {
       if (this.driving) {
         this.carCamYaw -= dx * 0.003;
         this.carCamPitch = Math.max(-0.9, Math.min(0.5, this.carCamPitch - dy * 0.003));
-        const throttle = (this.input.down('KeyW') ? 1 : 0) - (this.input.down('KeyS') ? 1 : 0);
-        const steer = (this.input.down('KeyA') ? 1 : 0) - (this.input.down('KeyD') ? 1 : 0);
-        const brake = this.input.down('Space') ? 1 : 0;
-        const hand = this.input.down('ShiftLeft');
-        this.driving.drive(throttle, brake, steer, hand, dt);
-        this.driving.teleportIfFallen();
+      } else {
+        this.player.updateLook(dx, dy);
+      }
+
+      const throttle = (this.input.down('KeyW') ? 1 : 0) - (this.input.down('KeyS') ? 1 : 0);
+      const steer = (this.input.down('KeyA') ? 1 : 0) - (this.input.down('KeyD') ? 1 : 0);
+      const brake = this.input.down('Space') ? 1 : 0;
+      const hand = this.input.down('ShiftLeft');
+      const sprint = this.input.down('ShiftLeft');
+
+      // fixed physics timestep so the simulation speed does not depend on FPS
+      this.accumulator += dt;
+      let steps = 0;
+      while (this.accumulator >= 1 / 60 && steps < 3) {
+        if (this.driving) {
+          this.driving.drive(throttle, brake, steer, hand, 1 / 60);
+          this.driving.teleportIfFallen();
+        } else {
+          this.player.update(1 / 60, sprint);
+        }
         this.physics.step();
+        this.accumulator -= 1 / 60;
+        steps++;
+      }
+      if (steps === 3) this.accumulator = 0;
+
+      if (this.driving) {
         this.driving.syncVisual(dt);
         this.updateCarCamera(dt);
         this.hud.setSpeed(this.driving.speed);
         this.hud.setPrompt('E leave vehicle');
         this.audio.update(this.driving.speed, throttle);
       } else {
-        this.player.updateLook(dx, dy);
-        this.player.update(dt, this.input.down('ShiftLeft'));
         this.playerChar?.update(dt);
-        this.physics.step();
         this.nearVehicle = this.nearCar();
         this.hud.setSpeed(null);
         this.hud.setPrompt(this.nearVehicle ? 'E enter vehicle' : null);

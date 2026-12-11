@@ -46,6 +46,15 @@ for (const a of actions) {
       x += a.mouse[0] / 8; y += a.mouse[1] / 8;
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
     }
+  } else if (a.click) {
+    const [x, y] = a.click;
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  } else if (a.shot) {
+    const r = await send('Page.captureScreenshot', { format: 'png' });
+    const fs = await import('node:fs');
+    fs.writeFileSync(a.shot, Buffer.from(r.data, 'base64'));
+    console.log(JSON.stringify({ shot: a.shot }));
   } else if (a.navigate) {
     await send('Page.navigate', { url: a.navigate });
   } else if (a.waitFor) {

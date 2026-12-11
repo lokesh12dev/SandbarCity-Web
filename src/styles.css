@@ -61,3 +61,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--dark);
 .settings select, .settings input { flex: 1; max-width: 190px; }
 .settings select { background: #1b2029; color: #e8ecf4; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 7px; }
 .hint { color: #7f8ba0; font-size: 12px; margin: 6px 0 0; }
+
+#continue-hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  padding: 14px 26px; border-radius: 10px; background: rgba(10,12,18,0.72);
+  border: 1px solid rgba(255,255,255,0.16); font-size: 16px; font-weight: 700; letter-spacing: 0.04em;
+  pointer-events: none;
+}
+#open-menu {
+  position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(10,12,18,0.6); color: #e8ecf4;
+  font-size: 20px; cursor: pointer; pointer-events: auto; backdrop-filter: blur(4px);
+}
+#open-menu:hover { background: rgba(30,36,48,0.85); }

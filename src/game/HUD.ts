@@ -9,6 +9,7 @@ export class HUD {
   onResume?: () => void;
   onRestart?: () => void;
   onFullscreen?: () => void;
+  onOpenMenu?: () => void;
   onGraphics?: (v: string) => void;
   onVolume?: (v: number) => void;
 
@@ -18,6 +19,7 @@ export class HUD {
     this.pause.querySelector('[data-action="restart"]')?.addEventListener('click', () => this.onRestart?.());
     this.pause.querySelector('[data-action="fullscreen"]')?.addEventListener('click', () => this.onFullscreen?.());
     (document.getElementById('setting-graphics') as HTMLSelectElement).addEventListener('change', (e) => this.onGraphics?.((e.target as HTMLSelectElement).value));
+    document.getElementById('open-menu')?.addEventListener('click', () => this.onOpenMenu?.());
     (document.getElementById('setting-volume') as HTMLInputElement).addEventListener('input', (e) => this.onVolume?.(Number((e.target as HTMLInputElement).value)));
   }
 
@@ -29,6 +31,12 @@ export class HUD {
   setPrompt(text: string | null) {
     this.prompt.hidden = !text;
     if (text) this.prompt.textContent = text;
+  }
+
+  private continueHint = document.getElementById('continue-hint');
+
+  showContinue(show: boolean) {
+    if (this.continueHint) this.continueHint.hidden = !show;
   }
 
   setStats(text: string) {
