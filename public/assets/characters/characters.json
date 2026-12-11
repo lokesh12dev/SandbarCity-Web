@@ -1,0 +1,20 @@
+{
+ "player": {
+  "mesh": "SKM_Quinn_Simple.glb",
+  "meshPath": "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple",
+  "capsuleRadius": 35.0,
+  "capsuleHalfHeight": 90.0,
+  "walkSpeed": 500.0
+ },
+ "pedestrian": {
+  "meshVariants": [
+   "/Game/City/People/Nathan/SK_Ped_Nathan.SK_Ped_Nathan",
+   "/Game/City/People/Eric/SK_Ped_Eric.SK_Ped_Eric",
+   "/Game/City/People/Carla/SK_Ped_Carla.SK_Ped_Carla",
+   "/Game/City/People/Claudia/SK_Ped_Claudia.SK_Ped_Claudia",
+   "/Game/City/People/Sophia/SK_Ped_Sophia.SK_Ped_Sophia"
+  ],
+  "walkSpeedMin": 105.0,
+  "walkSpeedMax": 170.0
+ }
+}

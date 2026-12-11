@@ -1,0 +1,299 @@
+{
+ "BP_CleanCar": {
+  "class": "BP_CleanCar",
+  "body": null,
+  "wheels": [],
+  "wheelCentres": [],
+  "wheelRadii": [],
+  "wheelVisualRadius": 0.0,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_E30": {
+  "class": "BP_Clean_E30",
+  "body": null,
+  "wheels": [
+   "SM_CarE30_HD_Wheel0.glb",
+   "SM_CarE30_HD_Wheel1.glb",
+   "SM_CarE30_HD_Wheel2.glb",
+   "SM_CarE30_HD_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    117.6,
+    -70.6,
+    31.0
+   ],
+   [
+    -140.2,
+    -69.4,
+    31.0
+   ],
+   [
+    -140.2,
+    69.4,
+    31.0
+   ],
+   [
+    117.6,
+    70.6,
+    31.0
+   ]
+  ],
+  "wheelRadii": [
+   31.002853393554688,
+   31.002853393554688,
+   31.002853393554688,
+   31.002853393554688
+  ],
+  "wheelVisualRadius": 31.002853393554688,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_Evoque": {
+  "class": "BP_Clean_Evoque",
+  "body": null,
+  "wheels": [
+   "SM_CarEvoque_Wheel0.glb",
+   "SM_CarEvoque_Wheel1.glb",
+   "SM_CarEvoque_Wheel2.glb",
+   "SM_CarEvoque_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    146.5,
+    80.7,
+    41.0
+   ],
+   [
+    146.5,
+    -80.8,
+    41.0
+   ],
+   [
+    -130.5,
+    80.8,
+    40.8
+   ],
+   [
+    -130.5,
+    -80.8,
+    41.2
+   ]
+  ],
+  "wheelRadii": [
+   41.31999969482422,
+   41.20000076293945,
+   41.189998626708984,
+   41.20000076293945
+  ],
+  "wheelVisualRadius": 41.227500915527344,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_930": {
+  "class": "BP_Clean_930",
+  "body": null,
+  "wheels": [
+   "SM_Car930_Wheel0.glb",
+   "SM_Car930_Wheel1.glb",
+   "SM_Car930_Wheel2.glb",
+   "SM_Car930_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    105.3,
+    73.1,
+    31.8
+   ],
+   [
+    105.2,
+    -72.6,
+    31.8
+   ],
+   [
+    -122.4,
+    71.5,
+    31.8
+   ],
+   [
+    -122.4,
+    -71.3,
+    31.8
+   ]
+  ],
+  "wheelRadii": [
+   31.809999465942383,
+   31.809999465942383,
+   31.809999465942383,
+   31.809999465942383
+  ],
+  "wheelVisualRadius": 31.809999465942383,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_Fairheaven": {
+  "class": "BP_Clean_Fairheaven",
+  "body": null,
+  "wheels": [
+   "SM_CarFairheaven_Wheel0.glb",
+   "SM_CarFairheaven_Wheel1.glb",
+   "SM_CarFairheaven_Wheel2.glb",
+   "SM_CarFairheaven_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    137.6,
+    70.3,
+    29.1
+   ],
+   [
+    137.6,
+    -70.2,
+    29.2
+   ],
+   [
+    -116.9,
+    70.3,
+    29.1
+   ],
+   [
+    -116.9,
+    -70.2,
+    29.2
+   ]
+  ],
+  "wheelRadii": [
+   29.093664169311523,
+   29.093666076660156,
+   29.093664169311523,
+   29.093666076660156
+  ],
+  "wheelVisualRadius": 29.093666076660156,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_Negotiator": {
+  "class": "BP_Clean_Negotiator",
+  "body": null,
+  "wheels": [
+   "SM_CarNegotiator_Wheel0.glb",
+   "SM_CarNegotiator_Wheel1.glb",
+   "SM_CarNegotiator_Wheel2.glb",
+   "SM_CarNegotiator_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    137.9,
+    73.6,
+    30.0
+   ],
+   [
+    137.9,
+    -73.8,
+    30.4
+   ],
+   [
+    -119.6,
+    73.6,
+    30.0
+   ],
+   [
+    -119.6,
+    -73.8,
+    30.4
+   ]
+  ],
+  "wheelRadii": [
+   30.03999900817871,
+   30.03999900817871,
+   30.03999900817871,
+   30.03999900817871
+  ],
+  "wheelVisualRadius": 30.03999900817871,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_RangeRover": {
+  "class": "BP_Clean_RangeRover",
+  "body": null,
+  "wheels": [
+   "SM_CarRangeRover_Wheel0.glb",
+   "SM_CarRangeRover_Wheel1.glb",
+   "SM_CarRangeRover_Wheel2.glb",
+   "SM_CarRangeRover_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    131.1,
+    79.7,
+    38.7
+   ],
+   [
+    131.1,
+    -79.7,
+    38.7
+   ],
+   [
+    -156.9,
+    79.7,
+    38.7
+   ],
+   [
+    -156.9,
+    -79.7,
+    38.7
+   ]
+  ],
+  "wheelRadii": [
+   38.720001220703125,
+   38.720001220703125,
+   38.720001220703125,
+   38.720001220703125
+  ],
+  "wheelVisualRadius": 38.720001220703125,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ },
+ "BP_Clean_Taxi": {
+  "class": "BP_Clean_Taxi",
+  "body": null,
+  "wheels": [
+   "SM_CarTaxi_Wheel0.glb",
+   "SM_CarTaxi_Wheel1.glb",
+   "SM_CarTaxi_Wheel2.glb",
+   "SM_CarTaxi_Wheel3.glb"
+  ],
+  "wheelCentres": [
+   [
+    135.1,
+    82.5,
+    34.4
+   ],
+   [
+    134.8,
+    -82.5,
+    34.2
+   ],
+   [
+    -159.4,
+    82.5,
+    34.4
+   ],
+   [
+    -159.2,
+    -82.5,
+    34.5
+   ]
+  ],
+  "wheelRadii": [
+   34.70000076293945,
+   34.709999084472656,
+   34.560001373291016,
+   34.5
+  ],
+  "wheelVisualRadius": 34.61750030517578,
+  "bodyComponent": "VisualBody",
+  "chassis": "SK_CarChassis.glb"
+ }
+}

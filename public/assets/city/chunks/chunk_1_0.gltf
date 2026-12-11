@@ -1,0 +1,251 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 9516,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 4472,
+      "max": [
+        6676,
+        12725,
+        32767
+      ],
+      "min": [
+        -6676,
+        -12725,
+        -32767
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 4472,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 4472,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 19032,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 3214,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 9516
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 19032,
+      "byteLength": 35776,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 3216,
+          "byteLength": 22012,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 4472
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 54808,
+      "byteLength": 35776,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 25228,
+          "byteLength": 18882,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 4472
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 90584,
+      "byteLength": 17888,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 44112,
+          "byteLength": 15600,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 4472
+        }
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9728,
+      "minFilter": 9984,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/webp",
+      "uri": "../Trunk_Occlusion.webp"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "chunk_1_0.bin",
+      "byteLength": 59712
+    },
+    {
+      "byteLength": 108472,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "01_-_Default",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "roughnessFactor": 0.5,
+        "metallicFactor": 0
+      },
+      "occlusionTexture": {
+        "index": 0
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_SM_Yacht",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "StaticMeshActor3526",
+      "translation": [
+        26267.394436808583,
+        401.61917930060196,
+        7380.3337759371425
+      ],
+      "rotation": [
+        0,
+        -0.5933767544438957,
+        0,
+        0.8049248581610762
+      ],
+      "scale": [
+        1799.9999775254132,
+        1800,
+        1799.9999775254132
+      ],
+      "mesh": 0
+    },
+    {
+      "name": "StaticMeshActor3541",
+      "translation": [
+        36495.10942869317,
+        401.61917930060196,
+        6211.998751687299
+      ],
+      "rotation": [
+        0,
+        0.7530992008732112,
+        0,
+        0.6579069794766815
+      ],
+      "scale": [
+        1800.0000858575838,
+        1800,
+        1800.0000858575838
+      ],
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "chunk_1_0",
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_materials_ior",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ]
+}
