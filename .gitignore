@@ -5,3 +5,5 @@ tools/*.log
 *.log
 .DS_Store
 .vite/
+.vercel
+.env*

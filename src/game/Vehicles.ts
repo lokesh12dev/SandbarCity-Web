@@ -78,7 +78,7 @@ export interface VehicleConfig {
   mass: number;
 }
 
-export const DEFAULT_CONFIG: VehicleConfig = { engineForce: 9.0, brakeForce: 12.0, maxSteer: 1.6, mass: 1300 };
+export const DEFAULT_CONFIG: VehicleConfig = { engineForce: 10.0, brakeForce: 30.0, maxSteer: 1.6, mass: 1300 };
 
 /**
  * Drivable car. Unreal uses a full Chaos simulation; in the browser we use an
@@ -87,6 +87,7 @@ export const DEFAULT_CONFIG: VehicleConfig = { engineForce: 9.0, brakeForce: 12.
  */
 export class DrivableVehicle {
   body!: RAPIER.RigidBody;
+  collider!: RAPIER.Collider;
   group: THREE.Group;
   wheels: THREE.Object3D[];
   readonly kind: string;
@@ -110,12 +111,12 @@ export class DrivableVehicle {
         .setTranslation(pos.x, pos.y, pos.z)
         .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
         .enabledRotations(false, true, false)
-        .setLinearDamping(0.08)
+        .setLinearDamping(0.03)
         .setAngularDamping(1.2)
         .setCcdEnabled(true),
     );
-    const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(2.3, 0.6, 1.0).setMass(this.cfg.mass).setFriction(0.55), this.body);
-    return col;
+    this.collider = this.world.createCollider(RAPIER.ColliderDesc.cuboid(2.05, 0.45, 0.95).setMass(this.cfg.mass).setFriction(0.55), this.body);
+    return this.collider;
   }
 
   drive(throttle: number, brake: number, steer: number, handbrake: boolean, dt: number) {

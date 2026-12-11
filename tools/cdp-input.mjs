@@ -5,7 +5,8 @@ const port = process.argv[2] || '9222';
 const actions = JSON.parse(process.argv[3] || '[]');
 
 const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-let target = list.find(t => t.type === 'page' && t.url.includes('localhost:5173'));
+const filter = process.argv[4] || 'localhost:5173';
+let target = list.find(t => t.type === 'page' && t.url.includes(filter));
 if (!target) {
   target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent('http://localhost:5173/')}`, { method: 'PUT' })).json();
   await new Promise(r => setTimeout(r, 12000));

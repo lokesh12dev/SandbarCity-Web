@@ -56,6 +56,7 @@ export class Game {
   private carCamPitch = -0.12;
   private nearVehicle: DrivableVehicle | null = null;
   private pendingCollisions = new Map<string, { vertices: Float32Array; indices: Uint32Array; centre: THREE.Vector3 }>();
+  private laneSamples: { p: THREE.Vector3; yaw: number }[] = [];
   frameCount = 0;
   fps = 0;
   private fpsTime = 0;
@@ -132,6 +133,7 @@ export class Game {
     // car would be stuck inside geometry, fall back to the nearest free lane point.
     const half = { x: 2.3, y: 0.6, z: 1.0 };
     const laneSamples: { p: THREE.Vector3; yaw: number }[] = [];
+    this.laneSamples = laneSamples;
     for (const lane of this.level.lanes) {
       for (let i = 1; i < lane.points.length; i++) {
         const a = ue(lane.points[i - 1]);
@@ -144,24 +146,18 @@ export class Game {
       }
     }
     const taken: THREE.Vector3[] = [];
+    const freeSamples = laneSamples.filter((c) => !this.physics.blocked(c.p, half));
     for (const pv of this.level.parkedVehicles) {
       const v = new DrivableVehicle(this.physics.world, this.vehicleAssets, pv.class);
-      const pos = ue(pv.location);
-      pos.y += 0.9;
-      let yaw = (pv.rotation[1] * Math.PI) / 180;
-      if (this.physics.blocked(pos, half)) {
-        let best: { p: THREE.Vector3; yaw: number; score: number } | null = null;
-        for (const c of laneSamples) {
-          if (taken.some((t) => t.distanceTo(c.p) < 10)) continue;
-          if (this.physics.blocked(c.p, half)) continue;
-          const score = c.p.distanceTo(pos);
-          if (!best || score < best.score) best = { ...c, score };
-        }
-        if (best) {
-          pos.copy(best.p);
-          yaw = best.yaw;
-        }
+      const origin = ue(pv.location);
+      let best: { p: THREE.Vector3; yaw: number; score: number } | null = null;
+      for (const c of freeSamples) {
+        if (taken.some((t) => t.distanceTo(c.p) < 12)) continue;
+        const score = c.p.distanceTo(origin);
+        if (!best || score < best.score) best = { ...c, score };
       }
+      const pos = best ? best.p.clone() : origin.clone();
+      const yaw = best ? best.yaw : (pv.rotation[1] * Math.PI) / 180;
       taken.push(pos);
       v.spawn(pos, yaw);
       this.scene.add(v.group);
@@ -179,6 +175,22 @@ export class Game {
       car.speed = 7 + (i % 4);
       this.scene.add(car.group);
       this.traffic.push(car);
+    }
+
+    // cars placed before their chunk collisions existed may end up wedged inside
+    // geometry once the colliders stream in: re-check with the exact meshes and
+    // move any blocked car to a free lane point
+    const carHalf = { x: 2.3, y: 0.6, z: 1.0 };
+    for (const v of this.vehicles) {
+      const t = v.body.translation();
+      if (!this.physics.blocked(t, carHalf, v.collider)) continue;
+      for (const c of laneSamples) {
+        if (this.physics.blocked(c.p, carHalf)) continue;
+        if (this.vehicles.some((o) => o !== v && o.body.translation() && Math.hypot(o.body.translation().x - c.p.x, o.body.translation().z - c.p.z) < 8)) continue;
+        v.body.setTranslation({ x: c.p.x, y: c.p.y, z: c.p.z }, true);
+        v.body.setRotation({ x: 0, y: Math.sin(c.yaw / 2), z: 0, w: Math.cos(c.yaw / 2) }, true);
+        break;
+      }
     }
 
     this.hud.onResume = () => this.setPaused(false);
