@@ -19,11 +19,12 @@ interface LevelMeta {
   pedestrianSpawner: { numPedestrians: number; roadCenters: number[]; sidewalkOffset: number; sidewalkZ: number; lineJitter: number } | null;
 }
 
-type PresetName = 'performance' | 'balanced' | 'high';
-const PRESETS = {
-  performance: { pixelRatio: 1, chunkRadius: 450, shadows: false },
-  balanced: { pixelRatio: Math.min(window.devicePixelRatio, 1.5), chunkRadius: 700, shadows: false },
-  high: { pixelRatio: Math.min(window.devicePixelRatio, 2), chunkRadius: 1000, shadows: true },
+export type PresetName = 'ultra-low' | 'performance' | 'balanced' | 'high';
+export const PRESETS: Record<PresetName, { renderScale: number; fpsCap: number; chunkRadius: number; shadows: boolean; minScreen: number; anisotropy: number }> = {
+  'ultra-low': { renderScale: 0.5, fpsCap: 30, chunkRadius: 350, shadows: false, minScreen: 0.006, anisotropy: 1 },
+  performance: { renderScale: 0.65, fpsCap: 30, chunkRadius: 500, shadows: false, minScreen: 0.0045, anisotropy: 2 },
+  balanced: { renderScale: 0.8, fpsCap: 60, chunkRadius: 700, shadows: false, minScreen: 0.0035, anisotropy: 4 },
+  high: { renderScale: 1.0, fpsCap: 0, chunkRadius: 1000, shadows: true, minScreen: 0.002, anisotropy: 8 },
 };
 
 const ue = (p: number[]) => new THREE.Vector3(p[0] / 100, p[2] / 100, -p[1] / 100);
@@ -50,7 +51,9 @@ export class Game {
   private clock = new THREE.Clock();
   private accumulator = 0;
   private lastCityUpdate = 0;
-  private preset: PresetName = 'balanced';
+  private preset: PresetName = (localStorage.getItem('sandbar.graphics') as PresetName) || 'ultra-low';
+  private lastRender = 0;
+  private lastAdapt = 0;
   private paused = false;
   private carCamYaw = 0;
   private carCamPitch = -0.12;
@@ -58,8 +61,10 @@ export class Game {
   private pendingCollisions = new Map<string, { vertices: Float32Array; indices: Uint32Array; centre: THREE.Vector3 }>();
   private laneSamples: { p: THREE.Vector3; yaw: number }[] = [];
   frameCount = 0;
+  renderedFrames = 0;
   fps = 0;
   private fpsTime = 0;
+  private fpsSince = 0;
   loading = { chunks: 0, chunksTotal: 0, chars: 0 };
 
   async init(canvas: HTMLCanvasElement, onProgress: (msg: string, pct: number) => void) {
@@ -196,7 +201,10 @@ export class Game {
     this.hud.onResume = () => this.setPaused(false);
     this.hud.onRestart = () => location.reload();
     this.hud.onGraphics = (v) => this.applyPreset(v as PresetName);
-    this.hud.onVolume = (v) => this.audio.setVolume(v);
+    this.hud.onVolume = (v) => { localStorage.setItem('sandbar.volume', String(v)); this.audio.setVolume(v); };
+    this.hud.onFullscreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen(); };
+    const savedVolume = Number(localStorage.getItem('sandbar.volume'));
+    if (Number.isFinite(savedVolume)) this.audio.setVolume(savedVolume);
     window.addEventListener('pointerdown', () => this.audio.start(), { once: true });
     onProgress('Ready', 100);
   }
@@ -240,13 +248,28 @@ export class Game {
   applyPreset(name: PresetName) {
     this.preset = name;
     this.adaptiveRatio = 1;
+    localStorage.setItem('sandbar.graphics', name);
     const p = PRESETS[name];
     if (this.renderer) {
-      this.renderer.setPixelRatio(p.pixelRatio);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * p.renderScale * this.adaptiveRatio);
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.renderer.shadowMap.enabled = p.shadows;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
-    if (this.sun) this.sun.castShadow = p.shadows;
+    if (this.sun) {
+      this.sun.castShadow = p.shadows;
+      if (p.shadows) {
+        this.sun.shadow.mapSize.set(1024, 1024);
+        this.sun.shadow.camera.left = -80;
+        this.sun.shadow.camera.right = 80;
+        this.sun.shadow.camera.top = 80;
+        this.sun.shadow.camera.bottom = -80;
+        this.sun.shadow.camera.far = 400;
+      }
+    }
+    this.city.applyAnisotropy(p.anisotropy);
+    const select = document.getElementById('setting-graphics') as HTMLSelectElement | null;
+    if (select) select.value = name;
   }
 
   private onKey(code: string, down: boolean) {
@@ -314,13 +337,24 @@ export class Game {
 
   private loop() {
     const dt = Math.min(this.clock.getDelta(), 0.05);
+    const cap = PRESETS[this.preset].fpsCap;
+    if (cap > 0) {
+      const now = performance.now();
+      if (now - this.lastRender < 1000 / cap - 1.5) {
+        requestAnimationFrame(() => this.loop());
+        return;
+      }
+      this.lastRender = now;
+    }
     this.frameCount++;
-    this.fpsTime += dt;
-    if (this.fpsTime >= 1) {
-      this.fps = this.frameCount / this.fpsTime;
+    const nowMs = performance.now();
+    if (this.fpsSince === 0) this.fpsSince = nowMs;
+    if (nowMs - this.fpsSince >= 1000) {
+      this.fps = (this.frameCount * 1000) / (nowMs - this.fpsSince);
       this.frameCount = 0;
-      this.fpsTime = 0;
+      this.fpsSince = nowMs;
       this.hud.setStats(`${Math.round(this.fps)} fps`);
+      this.hud.updateMinimap(this.player.position, this.player.yaw, this.traffic, this.vehicles);
       this.adaptResolution();
     }
 
@@ -353,23 +387,29 @@ export class Game {
         this.updateCityStreaming(this.clock.elapsedTime);
       }
       this.drainCollisions();
-      this.city.updateVisibility(this.camera.position);
+      this.city.updateVisibility(this.camera.position, PRESETS[this.preset].minScreen);
       this.peds.update(dt, this.player.position);
       for (const car of this.traffic) car.update(dt, this.level.lanes, this.player.position);
     }
 
     this.renderer.render(this.scene, this.camera);
+    this.renderedFrames++;
     requestAnimationFrame(() => this.loop());
   }
 
   private adaptResolution() {
-    const max = PRESETS[this.preset].pixelRatio;
-    if (this.fps < 26 && this.adaptiveRatio > 0.55) {
-      this.adaptiveRatio = Math.max(0.55, this.adaptiveRatio - 0.08);
-      this.renderer.setPixelRatio(max * this.adaptiveRatio);
-    } else if (this.fps > 55 && this.adaptiveRatio < 1) {
-      this.adaptiveRatio = Math.min(1, this.adaptiveRatio + 0.04);
-      this.renderer.setPixelRatio(max * this.adaptiveRatio);
+    // hysteresis: at most one adjustment every 3 seconds, never below 50% of the preset
+    const now = performance.now();
+    if (now - this.lastAdapt < 3000) return;
+    this.lastAdapt = now;
+    const base = Math.min(window.devicePixelRatio, 2) * PRESETS[this.preset].renderScale;
+    const target = PRESETS[this.preset].fpsCap || 60;
+    if (this.fps < target * 0.8 && this.adaptiveRatio > 0.5) {
+      this.adaptiveRatio = Math.max(0.5, this.adaptiveRatio - 0.1);
+      this.renderer.setPixelRatio(base * this.adaptiveRatio);
+    } else if (this.fps > target * 1.15 && this.adaptiveRatio < 1) {
+      this.adaptiveRatio = Math.min(1, this.adaptiveRatio + 0.05);
+      this.renderer.setPixelRatio(base * this.adaptiveRatio);
     }
   }
 

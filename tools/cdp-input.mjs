@@ -46,6 +46,8 @@ for (const a of actions) {
       x += a.mouse[0] / 8; y += a.mouse[1] / 8;
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
     }
+  } else if (a.navigate) {
+    await send('Page.navigate', { url: a.navigate });
   } else if (a.waitFor) {
     const t0 = Date.now();
     const limit = a.timeoutMs ?? 180000;

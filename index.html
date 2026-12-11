@@ -6,6 +6,7 @@
     <title>SandbarCity</title>
     <meta name="description" content="SandbarCity - a Miami-style open city you can play in your browser: walk, drive, traffic and pedestrians." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
     <div id="app">
@@ -24,14 +25,17 @@
           <div id="hud-prompt" hidden></div>
         </div>
         <div id="hud-stats"></div>
+        <canvas id="minimap" width="160" height="160"></canvas>
       </div>
       <div id="pause-menu" hidden>
         <div class="menu-panel">
           <h2>PAUSED</h2>
           <button data-action="resume">Resume</button>
           <button data-action="restart">Restart</button>
+          <button data-action="fullscreen">Fullscreen</button>
           <div class="settings">
             <label>Graphics <select id="setting-graphics">
+              <option value="ultra-low">Ultra Low</option>
               <option value="performance">Performance</option>
               <option value="balanced">Balanced</option>
               <option value="high">High</option>

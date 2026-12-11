@@ -235,6 +235,22 @@ export class CityChunks {
     }
   }
 
+  /** Texture filtering quality for all loaded city materials. */
+  applyAnisotropy(level: number) {
+    const seen = new Set<THREE.Texture>();
+    for (const mat of this.materialCache.values()) {
+      const m = mat as THREE.MeshStandardMaterial;
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'] as const) {
+        const tex = m[key];
+        if (tex && !seen.has(tex)) {
+          seen.add(tex);
+          tex.anisotropy = level;
+          tex.needsUpdate = true;
+        }
+      }
+    }
+  }
+
   stats() {
     let meshes = 0, triangles = 0;
     this.root.traverse((o) => {
