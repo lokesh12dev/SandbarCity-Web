@@ -186,6 +186,11 @@ export class CityChunks {
       mesh.userData.radius = bs ? bs.radius : 0;
       group.add(mesh);
     }
+    // drop the source data we merged from: the merged meshes are all we keep
+    gltf.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && m.geometry) m.geometry.dispose();
+    });
     group.scale.setScalar(this.scale);
     const center = new THREE.Vector3(
       ((entry.min[0] + entry.max[0]) / 2) * this.scale,

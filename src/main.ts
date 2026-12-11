@@ -18,7 +18,7 @@ game
   .then(() => {
     loadingScreen.hidden = true;
     game.start();
-    (window as any).__sandbar = { game, THREE };
+    (window as any).__sandbar = { game, THREE, loadedAtMs: Math.round(performance.now()) };
   })
   .catch((err) => {
     console.error(err);
